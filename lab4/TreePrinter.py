@@ -12,11 +12,8 @@ def addToClass(cls):
 
 
 def _print_children(children, indent):
-    if children is None:
-        return
     for child in children:
-        if child is not None:
-            child.printTree(indent)
+        child.printTree(indent)
 
 
 class TreePrinter:
@@ -77,19 +74,15 @@ class TreePrinter:
     @addToClass(AST.Range)
     def printTree(self, indent=0):
         print("|  " * indent + "RANGE")
-        if self.start is not None:
-            self.start.printTree(indent + 1)
-        if self.end is not None:
-            self.end.printTree(indent + 1)
+        self.start.printTree(indent + 1)
+        self.end.printTree(indent + 1)
 
     @addToClass(AST.If)
     def printTree(self, indent=0):
         print("|  " * indent + "IF")
-        if self.condition is not None:
-            self.condition.printTree(indent + 1)
+        self.condition.printTree(indent + 1)
         print("|  " * indent + "THEN")
-        if self.then_stmt is not None:
-            self.then_stmt.printTree(indent + 1)
+        self.then_stmt.printTree(indent + 1)
         if self.else_stmt is not None:
             print("|  " * indent + "ELSE")
             self.else_stmt.printTree(indent + 1)
@@ -97,18 +90,15 @@ class TreePrinter:
     @addToClass(AST.While)
     def printTree(self, indent=0):
         print("|  " * indent + "WHILE")
-        if self.condition is not None:
-            self.condition.printTree(indent + 1)
-        if self.statement is not None:
-            self.statement.printTree(indent + 1)
+        self.condition.printTree(indent + 1)
+        self.statement.printTree(indent + 1)
 
     @addToClass(AST.For)
     def printTree(self, indent=0):
         print("|  " * indent + "FOR")
         self.variable.printTree(indent + 1)
         self.range.printTree(indent + 1)
-        if self.statement is not None:
-            self.statement.printTree(indent + 1)
+        self.statement.printTree(indent + 1)
 
     @addToClass(AST.Print)
     def printTree(self, indent=0):
