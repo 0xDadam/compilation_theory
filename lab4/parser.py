@@ -47,14 +47,9 @@ class Mparser(Parser):
         return p.instructions + [p.instruction] if len(p) == 2 else [p.instruction]
 
     @_('assignment ";"',
-       'assignment ","',
-       'assignment',
        'print_stmt ";"',
-       'print_stmt',
        'break_stmt ";"',
-       'break_stmt',
        'continue_stmt ";"',
-       'continue_stmt',
        'return_stmt ";"',
        'if_stmt',
        'while_stmt',
