@@ -25,7 +25,99 @@ class Interpreter(object):
     def visit(self, node):
         pass
 
-    # tu twoja czesc hubiku
+    @when(list)
+    def visit(self, node):
+        try:
+            for instr in node:
+                self.visit(instr)
+        except ReturnValueException as e:
+            return e.value
+
+    @when(AST.IntNum)
+    def visit(self, node):
+        return int(node.value)
+
+    @when(AST.FloatNum)
+    def visit(self, node):
+        return float(node.value)
+
+    @when(AST.String)
+    def visit(self, node):
+        return node.value[1:-1]
+
+    @when(AST.Variable)
+    def visit(self, node):
+        return self.globalMemory.get(node.name)
+
+    @when(AST.Range)
+    def visit(self, node):
+        start = self.visit(node.start)
+        end = self.visit(node.end)
+        return range(start, end + 1)
+
+    @when(AST.If)
+    def visit(self, node):
+        if self.visit(node.condition):
+            self.visit(node.then_stmt)
+        elif node.else_stmt is not None:
+            self.visit(node.else_stmt)
+
+    @when(AST.While)
+    def visit(self, node):
+        while self.visit(node.condition):
+            try:
+                self.visit(node.statement)
+            except ContinueException:
+                continue
+            except BreakException:
+                break
+
+    @when(AST.For)
+    def visit(self, node):
+        loop_range = self.visit(node.range)
+        self.globalMemory.push(Memory("for"))
+        try:
+            for val in loop_range:
+                self.globalMemory.insert(node.variable.name, val)
+                try:
+                    self.visit(node.statement)
+                except ContinueException:
+                    continue
+                except BreakException:
+                    break
+        finally:
+            self.globalMemory.pop()
+
+    @when(AST.Print)
+    def visit(self, node):
+        values = [self.visit(expr) for expr in node.expressions]
+        print(*values)
+
+    @when(AST.Break)
+    def visit(self, node):
+        raise BreakException()
+
+    @when(AST.Continue)
+    def visit(self, node):
+        raise ContinueException()
+
+    @when(AST.Return)
+    def visit(self, node):
+        val = self.visit(node.expression) if node.expression is not None else None
+        raise ReturnValueException(val)
+
+    @when(AST.CompoundStmt)
+    def visit(self, node):
+        self.globalMemory.push(Memory("block"))
+        try:
+            for instr in node.instructions:
+                self.visit(instr)
+        finally:
+            self.globalMemory.pop()
+
+    @when(AST.Error)
+    def visit(self, node):
+        pass
 
     @when(AST.BinExpr)
     def visit(self, node):

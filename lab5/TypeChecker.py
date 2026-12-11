@@ -301,6 +301,9 @@ class TypeChecker(NodeVisitor):
             self.report_error(lineno, f"Operator '{op}' not supported for strings")
             return None
 
+        if op == '*' and ((type1 == 'string' and type2 == 'int') or (type1 == 'int' and type2 == 'string')):
+            return 'string'
+
         # skalar i macierz/wektor
         if isinstance(type1, MatrixType) ^ isinstance(type2, MatrixType):
             mat = type1 if isinstance(type1, MatrixType) else type2

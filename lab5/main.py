@@ -1,34 +1,45 @@
-
 import sys
-import ply.yacc as yacc
-from Mparser import Mparser
-from TreePrinter import TreePrinter
-from TypeChecker import TypeChecker
-from Interpreter import Interpreter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+try:
+    from .scanner import Scanner
+    from .parser import Mparser
+    from .TypeChecker import TypeChecker
+    from .Interpreter import Interpreter
+except ImportError:
+    from scanner import Scanner
+    from parser import Mparser
+    from TypeChecker import TypeChecker
+    from Interpreter import Interpreter
 
 
-if __name__ == '__main__':
-
+def main(filename):
     try:
-        filename = sys.argv[1] if len(sys.argv) > 1 else "example.txt"
-        file = open(filename, "r")
+        with open(filename, encoding="utf-8") as file:
+            text = file.read()
     except IOError:
-        print("Cannot open {0} file".format(filename))
-        sys.exit(0)
+        print(f"Cannot open {filename} file")
+        sys.exit(1)
 
-    Mparser = Mparser()
-    parser = yacc.yacc(module=Mparser)
-    text = file.read()
+    lexer = Scanner()
+    parser = Mparser()
+    ast = parser.parse(lexer.tokenize(text))
 
-    ast = parser.parse(text, lexer=Mparser.scanner)
+    if lexer.has_error or parser.has_error or ast is None:
+        return
 
-    # Below code shows how to use visitor
-    typeChecker = TypeChecker()   
-    typeChecker.visit(ast)   # or alternatively ast.accept(typeChecker)
+    type_checker = TypeChecker()
+    type_checker.visit(ast)
 
-    ast.accept(Interpreter())
-    # in future
-    # ast.accept(OptimizationPass1())
-    # ast.accept(OptimizationPass2())
-    # ast.accept(CodeGenerator())
-    
+    if type_checker.errors:
+        return
+
+    interpreter = Interpreter()
+    interpreter.visit(ast)
+
+
+if __name__ == "__main__":
+    filename = sys.argv[1] if len(sys.argv) > 1 else "example.txt"
+    main(filename)

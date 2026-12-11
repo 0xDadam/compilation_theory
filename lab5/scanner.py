@@ -57,7 +57,11 @@ class Scanner(Lexer):
          self.lineno += t.value.count('\n')
 
 
+     def __init__(self):
+         self.has_error = False
+
      def error(self, t):
+         self.has_error = True
          print('Linia %d: nierozpoznany znak %r' % (self.lineno, t.value[0]))
          self.index += 1
 
